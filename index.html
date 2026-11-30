@@ -430,7 +430,7 @@ el('text', { x: W - MX, y: 18, class: 'rumbo', 'text-anchor': 'end' }, gRotulos,
 function puntoEn(arco, f) { const g = geo[arco], d = f * g.acum[g.acum.length - 1]; let i = 1; while (i < g.acum.length - 1 && g.acum[i] < d) i++; const t = g.acum[i] > g.acum[i - 1] ? (d - g.acum[i - 1]) / (g.acum[i] - g.acum[i - 1]) : 0; return [g.pts[i - 1][0] + t * (g.pts[i][0] - g.pts[i - 1][0]), g.pts[i - 1][1] + t * (g.pts[i][1] - g.pts[i - 1][1])]; }
 
 // ---------------------------------------------------------------- estado de la simulación
-let S = null, corriendo = false, anterior = 0, asignado = [], pintado = [], marcas = [], vacios = [], versionPintada = -1, ultimoTexto = 0, total = D.tareas.reduce((s, t) => s + t.m, 0);
+let S = null, corriendo = false, anterior = 0, reloj_id = null, asignado = [], pintado = [], marcas = [], vacios = [], versionPintada = -1, ultimoTexto = 0, total = D.tareas.reduce((s, t) => s + t.m, 0);
 
 function lanzar() {
   const n = Math.max(1, Math.min(12, Math.round(+$('num').value || 1)));
@@ -452,11 +452,12 @@ function lanzar() {
   $('fin0').textContent = minutos(S.finPrevistoInicial);
   ['num', 'vt', 'vv'].forEach(id => { $(id).disabled = true; });
   $('lanzar').disabled = true; $('pausa').disabled = false; $('reiniciar').disabled = false; $('pausa').textContent = 'Pausa';
-  versionPintada = -1; corriendo = true; anterior = performance.now();
-  requestAnimationFrame(cuadro);
+  versionPintada = -1; arrancar();
 }
+function arrancar() { corriendo = true; anterior = performance.now(); clearInterval(reloj_id); reloj_id = setInterval(() => cuadro(performance.now()), 40); }
+function parar() { corriendo = false; clearInterval(reloj_id); reloj_id = null; }
 function reiniciar() {
-  corriendo = false; S = null;
+  parar(); S = null;
   gVeh.textContent = ''; gVacio.textContent = '';
   linea.forEach((l, i) => { if (enTarea[i]) { l.setAttribute('stroke', 'var(--eje)'); l.setAttribute('opacity', 1); l.setAttribute('stroke-width', 4); } });
   $('tarjetas').innerHTML = '<p class="vacio">Indica cuántos salen y pulsa «Lanzar».</p>';
@@ -474,7 +475,7 @@ function dondeEsta(v) {
 function retirar(k) {
   const v = S.vehiculos[k], sitio = dondeEsta(v), s = S.retirar(k);
   if (!s) return;
-  let txt = '<b>Quitanieves ' + (k + 1) + ' vuelve a la base</b> desde ' + sitio.replace('A-1, ', 'el ') + '. ';
+  let txt = '<b>Quitanieves ' + (k + 1) + ' vuelve a la base</b> desde ' + (sitio.startsWith('A-1, ') ? sitio.replace('A-1, ', 'el ') : 'un enlace o acceso, fuera del tronco') + '. ';
   txt += s.tramos ? 'Deja sin hacer ' + es(s.km) + ' km en ' + s.tramos + ' tramos' + (s.aMedias ? ' (uno lo tenía a medias y se repite entero)' : '') + '. ' : 'No le quedaba nada por hacer. ';
   if (s.sinVehiculos) txt += '<b>No queda ningún vehículo para cubrirlo.</b>';
   else {
@@ -488,7 +489,7 @@ function retirar(k) {
 $('tarjetas').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b && S) retirar(+b.dataset.v); });
 $('lanzar').addEventListener('click', lanzar);
 $('reiniciar').addEventListener('click', reiniciar);
-$('pausa').addEventListener('click', () => { if (!S) return; corriendo = !corriendo; $('pausa').textContent = corriendo ? 'Pausa' : 'Seguir'; if (corriendo) { anterior = performance.now(); requestAnimationFrame(cuadro); } });
+$('pausa').addEventListener('click', () => { if (!S) return; if (corriendo) parar(); else arrancar(); $('pausa').textContent = corriendo ? 'Pausa' : 'Seguir'; });
 
 // ---------------------------------------------------------------- dibujo
 function pintar(forzar) {
@@ -552,18 +553,16 @@ function pintar(forzar) {
 }
 function cuadro(ahora) {
   if (!S || !corriendo) return;
-  const dt = Math.min(0.1, (ahora - anterior) / 1000) * (+$('vel').value);
+  const dt = Math.min(1, Math.max(0, (ahora - anterior) / 1000)) * (+$('vel').value);
   anterior = ahora;
   S.avanzar(dt);
   pintar(false);
   if (S.terminada()) {
-    corriendo = false; pintar(true);
+    parar(); pintar(true);
     const quedan = S.pendientes(), utiles = S.vehiculos.filter(v => !v.averiado);
     anotar(S.t, quedan ? '<b>Fin de la simulación: quedan ' + quedan + ' tramos sin hacer.</b>' : '<b>Todo hecho.</b> El último vehículo llegó a la base en el ' + minutos(Math.max.apply(null, utiles.map(v => v.tFin))).replace('min', 'minuto') + '. Plan inicial: ' + minutos(S.finPrevistoInicial) + '.');
     $('pausa').disabled = true;
-    return;
   }
-  requestAnimationFrame(cuadro);
 }
 </script>
 </body>
