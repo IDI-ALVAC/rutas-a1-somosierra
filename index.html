@@ -392,8 +392,9 @@ var Motor = (function () {
        vehículo acabe antes. Quita vueltas de más, que son también pasos de más por la zona de otro. */
     function pulir(v, orden) {
       if (orden.length < 3) return orden;
-      var mejor = fin(v, orden), cambio = true, vueltas = 0, L, i, j;
-      while (cambio && vueltas++ < 8) {
+      // Las listas largas tardarían demasiado en el navegador: menos pasadas cuantas más tareas.
+      var mejor = fin(v, orden), cambio = true, vueltas = 0, L, i, j, tope = orden.length > 150 ? 0 : orden.length > 90 ? 2 : 8;
+      while (cambio && vueltas++ < tope) {
         cambio = false;
         for (L = 1; L <= 3; L++) for (i = 0; i + L <= orden.length; i++) {
           var bloque = orden.slice(i, i + L), resto = orden.slice(0, i).concat(orden.slice(i + L));
@@ -406,7 +407,9 @@ var Motor = (function () {
       }
       return orden;
     }
-    function porZonas(vs, pendiente) {          // vs en orden de p.k.; pendiente[t] = true si hay que hacerla
+    /* vs en orden de p.k.; pendiente[t] = true si hay que hacerla. memo: si todos los vehículos salen igual
+       (de la base, a la vez), el coste de cada zona no depende de quién la haga y se calcula una sola vez. */
+    function porZonas(vs, pendiente, memo) {
       var m = vs.length, porCasilla = [], c, q;
       for (c = 0; c < NZ; c++) porCasilla.push([]);
       for (var t = 0; t < n; t++) if (pendiente[t]) porCasilla[casilla[t]].push(t);
@@ -423,7 +426,9 @@ var Motor = (function () {
           var mejor = null, donde = -1;
           for (var d0 = 0; d0 <= (q === 0 ? 0 : c); d0++) {
             var previo = q === 0 ? [0, 0] : f[q - 1][d0];
-            var fr = fin(vs[q], mejorGiro(vs[q], lista(d0, c), false)) + pena(d0, c), val = [Math.max(previo[0], fr), previo[1] + fr];
+            var clave = d0 * 256 + c, fr0 = memo ? memo[clave] : undefined;
+            if (fr0 === undefined) { fr0 = fin(vs[q], mejorGiro(vs[q], lista(d0, c), false)); if (memo) memo[clave] = fr0; }
+            var fr = fr0 + pena(d0, c), val = [Math.max(previo[0], fr), previo[1] + fr];
             if (mejor === null || gana(val, mejor)) { mejor = val; donde = d0; }
           }
           f[q].push(mejor); corte[q].push(donde);
@@ -432,17 +437,19 @@ var Motor = (function () {
       var rutas = new Array(m), hasta = NZ;
       for (q = m - 1; q >= 0; q--) {
         var d1 = corte[q][hasta];
-        rutas[q] = pulir(vs[q], mejorGiro(vs[q], lista(d1, hasta), true));
+        var cr = 'r' + (d1 * 256 + hasta);
+        if (memo && memo[cr]) rutas[q] = memo[cr].slice();
+        else { rutas[q] = pulir(vs[q], mejorGiro(vs[q], lista(d1, hasta), true)); if (memo) memo[cr] = rutas[q].slice(); }
         hasta = d1;
       }
       return rutas;
     }
-    var planes = {};                             // con más vehículos nunca sale un plan peor: si no mejora, sobra uno
+    var planes = {}, memoBase = {};                             // con más vehículos nunca sale un plan peor: si no mejora, sobra uno
     function planInicial(nVeh) {
       if (planes[nVeh]) return { vs: planes[nVeh].vs.slice(), rutas: planes[nVeh].rutas.map(function (r) { return r.slice(); }) };
       var vs = [], pendiente = new Array(n).fill(true);
       for (var q = 0; q < nVeh; q++) vs.push({ origen: -1, listo: 0 });
-      var plan = { vs: vs, rutas: porZonas(vs, pendiente) };
+      var plan = { vs: vs, rutas: porZonas(vs, pendiente, memoBase) };
       if (nVeh > 1) {
         var menos = planInicial(nVeh - 1);
         if (!gana(valor(vs, plan.rutas), valor(menos.vs, menos.rutas))) plan = { vs: vs, rutas: menos.rutas.concat([[]]) };
@@ -876,7 +883,10 @@ function pintar(forzar) {
     const p = S.posicion(v);
     let xy;
     if (p) xy = puntoEn(p.arco, p.fraccion);
-    else { const paso = 30 * mpp(); xy = [D.base.lat - (1 + Math.floor(enBase / 4)) * paso / KLAT, D.base.lon + (enBase % 4 - 1.5) * paso / KLON]; enBase++; }
+    else {                                   // en la base: en fila, pegados debajo del rótulo
+      const c0 = mapa.latLngToContainerPoint([D.base.lat, D.base.lon]), q = mapa.containerPointToLatLng([c0.x + (enBase % 4 - 1.5) * 26, c0.y + 20 + Math.floor(enBase / 4) * 26]);
+      xy = [q.lat, q.lng]; enBase++;
+    }
     marcas[v.id].setLatLng(xy);
     const ficha = marcas[v.id].getElement();
     if (ficha && ficha.firstChild) ficha.firstChild.className = v.averiado ? 'veh fuera' : 'veh';
