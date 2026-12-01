@@ -125,7 +125,7 @@ ol#sucesos .hora{color:var(--suave);font-variant-numeric:tabular-nums;font-size:
   <div class="paso" role="radiogroup" aria-labelledby="p1">
     <span class="pregunta" id="p1">¿Qué hay que hacer?</span>
     <div class="opciones">
-      <label class="opcion"><input type="radio" name="actuacion" value="nieve" checked><span><b>Quitar nieve</b><small>Todos los carriles. En las calzadas de dos y tres carriles los quitanieves van en escalón, uno por carril.</small></span></label>
+      <label class="opcion"><input type="radio" name="actuacion" value="nieve" checked><span><b>Quitar nieve</b><small>Todos los carriles. Si salen varios, van juntos por la misma calzada, cada uno en un carril y en fase.</small></span></label>
       <label class="opcion"><input type="radio" name="actuacion" value="sal"><span><b>Echar sal antes de que hiele</b><small>Tratamiento preventivo: una pasada por calzada trata toda la plataforma.</small></span></label>
     </div>
   </div>
@@ -192,11 +192,11 @@ ol#sucesos .hora{color:var(--suave);font-variant-numeric:tabular-nums;font-size:
   <summary>Cómo funciona y de dónde salen los datos</summary>
   <p><b>Es una simulación.</b> Los quitanieves no son reales: se mueven por la red a las velocidades indicadas. Sirve para ver cómo se reparte el sector y cómo se rehace el reparto cuando uno se retira. No es una orden de trabajo ni sustituye al Plan Operativo de Vialidad Invernal (POVI), que aprueba la Dirección del contrato.</p>
   <p><b>Qué se recorre.</b> Los tramos de la tabla «Carreteras que comprende el contrato» del pliego del sector M-09: la A-1 del p.k. 50+400 al 101+000 en sus dos calzadas, con los carriles de cada tramo (dos, o tres en los carriles adicionales y en el túnel), los ramales de los enlaces y los tramos de N-1A en los dos sentidos. <span id="notaTramos"></span></p>
-  <p><b>Quitar nieve.</b> Cada carril necesita una pasada. Como recomienda el Manual de Vialidad Invernal del MOPU, en las calzadas de varios carriles los quitanieves van en escalón, uno por carril: el del carril izquierdo delante y los demás un poco retrasados hacia la derecha, empujando la nieve hacia el arcén. Un equipo de dos limpia una calzada de dos carriles de una pasada; en los tramos de tres carriles necesita dos pasadas, o un equipo de tres. Como en el POVI, los equipos esperan estacionados en su tramo antes de la nevada y, al acabar, vuelven a la base más cercana. El POVI vigente no fija la formación: esto es una propuesta.</p>
+  <p><b>Quitar nieve.</b> Cada carril necesita una pasada. Si salen varios quitanieves, nunca van sueltos: trabajan en equipos de dos o tres que van juntos por la misma calzada, cada uno en un carril y en fase (en escalón): el del carril izquierdo delante y los demás un poco retrasados hacia la derecha, empujando la nieve hacia el arcén. Un equipo de dos limpia una calzada de dos carriles de una pasada; en los tramos de tres carriles necesita dos pasadas, o un equipo de tres. En los ramales, de un carril, el equipo va en fila. Solo trabaja uno suelto si sale uno solo, o si su compañero se retira. Como en el POVI, los equipos esperan estacionados en su tramo antes de la nevada y, al acabar, vuelven a la base más cercana. La anchura de cada hoja y el desfase entre máquinas son supuestos.</p>
   <p><b>Echar sal.</b> Como en el tratamiento preventivo del POVI, una pasada por calzada trata toda la plataforma. Los camiones salen de la base de Buitrago o de la de Santo Tomé del Puerto. Cuando en una zona van dos, uno hace el tronco y el otro los enlaces y la N-1A, como reparte el POVI.</p>
   <p><b>Cómo se reparte.</b> Cada equipo recibe una zona: un trozo de carretera entre dos enlaces, con todo lo que hay dentro. Las zonas se cortan en enlaces porque es donde se puede cambiar de sentido, y se prefieren los enlaces completos. Así dos equipos solo coinciden cuando uno cruza la zona de otro para ir a la suya o volver. Se busca terminar cuanto antes sin pisar zona ajena; los quitanieves que no aportan se quedan de reserva en las bases. Si un equipo termina pronto y puede ayudar a otro, el reparto se rehace.</p>
   <p><b>Si uno vuelve a la base.</b> Si iba en un equipo, los demás siguen con un carril menos. Lo que queda se vuelve a repartir entre todos, cada uno desde donde está; lo ya limpio se conserva. El que se retira vuelve a la base más cercana por el camino más rápido.</p>
-  <p><b>Lo que no está comprobado.</b> Las velocidades son supuestas. No hay carga de sal ni relevos. No se usan pistas de tierra, accesos de servicio ni pasos de mediana con barrera, aunque el POVI cita pasos de mediana para el cambio de sentido de las máquinas. La formación en escalón, la anchura de las hojas y qué carril se limpia primero hay que confirmarlos con el centro.</p>
+  <p><b>Lo que no está comprobado.</b> Las velocidades son supuestas. No hay carga de sal ni relevos. No se usan pistas de tierra, accesos de servicio ni pasos de mediana con barrera, aunque el POVI cita pasos de mediana para el cambio de sentido de las máquinas. La anchura de las hojas, el desfase entre máquinas y qué hacer cuando un tramo pasa de tres a dos carriles hay que confirmarlos con el centro.</p>
   <p><b>Fuentes.</b> Mapa: <a href="https://www.ign.es">© Instituto Geográfico Nacional</a>, CC BY 4.0 scne.es (hace falta conexión). Puntos kilométricos: obra derivada de Redes de Transporte 2026, CC BY 4.0 ign.es. Trazado, sentidos y carriles de la red de cálculo: <a href="https://www.openstreetmap.org/copyright">© colaboradores de OpenStreetMap</a>, licencia <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>, la misma con la que se ofrecen los datos de red de esta página. Datos del <span id="generado"></span>.</p>
 </details>
 </div>
@@ -222,7 +222,9 @@ var Motor = (function () {
     var SAL = op.actuacion === 'sal';
     var BASES = D.bases && D.bases.length ? D.bases : [D.base];
     var NB = BASES.length;
-    var TAM = SAL ? [1, 2] : [1, 2, 3];          // tamaños de grupo posibles
+    /* Tamaños de grupo. Quitar nieve: si salen varios, van siempre juntos por la misma calzada, cada uno en
+       un carril y en fase (en escalón), como pide el POVI; solo trabaja uno suelto si sale uno solo. */
+    function tamanos(N) { return SAL ? [1, 2] : N === 1 ? [1] : [2, 3]; }
     var PENA = op.penaSolape == null ? 60 : op.penaSolape;   // segundos de castigo por km fuera de zona
 
     // ------------------------------------------------------------ tiempos por arco
@@ -517,6 +519,7 @@ var Motor = (function () {
         var lista = listaZona(d0, c, R);
         if (!lista.length) { for (u = 0; u <= N; u++) if (f[u][d0]) prueba(u, c, f[u][d0], { d0: d0, g: 0, u: u }); continue; }
         var pz = pena(d0, c);
+        var TAM = tamanos(N);
         for (var ig = 0; ig < TAM.length; ig++) {
           var g = TAM[ig], clave = d0 + ',' + c + ',' + g;
           if (!(clave in memo)) memo[clave] = costeGrupo(lista, R, g, false);
@@ -540,7 +543,7 @@ var Motor = (function () {
         c = paso.d0; u = paso.u;
       }
       var plan = { zonas: zonas, usados: Math.max(0, mejorU), fin: zonas.reduce(function (m, z) { return Math.max(m, z.fin); }, 0) };
-      if (N > 1) {                              // con uno más nunca se acaba más tarde: si no mejora, sobra
+      if (N > 1 && (SAL || N > 2)) {             // con uno más nunca se acaba más tarde: si no mejora, sobra
         var menos = planInicial(N - 1);
         if (menos.fin <= plan.fin + EPS) plan = menos;
       }
@@ -595,7 +598,10 @@ var Motor = (function () {
           nuevaUnidad(miembros, tramosDeRuta(v, eq.ruta), eq.estacionado ? -1 : eq.base, { zonaInicial: iz, solo: eq.solo || null, estacionado: !!eq.estacionado });
         });
       });
-      for (var r2 = 0; sigV < N; r2++) nuevaUnidad([sigV++], [], (r2 + 1) % NB, { reserva: true });   // reserva, repartida entre las bases
+      for (var r2 = 0; sigV < N; r2++) {        // reserva, repartida entre las bases; para la nieve, en parejas
+        var par = !SAL && N - sigV >= 2 ? [sigV++, sigV++] : [sigV++];
+        nuevaUnidad(par, [], (r2 + 1) % NB, { reserva: true });
+      }
       function sincronizar() {
         S.unidades.forEach(function (U) {
           U.miembros.forEach(function (vid, q2) {
@@ -785,6 +791,9 @@ var Motor = (function () {
       /* Calcula (sin aplicarlo) un nuevo reparto por zonas de todo lo pendiente entre los equipos que siguen. */
       function planificar() {
         var vivos = S.unidades.filter(function (U) { return !U.retirada && (U.estado === 'en ruta' || U.estado === 'en base'); });
+        // Un quitanieves suelto de reserva no sale solo a quitar nieve mientras haya equipos que puedan hacerlo.
+        if (!SAL && vivos.some(function (U) { return !(U.reserva && U.miembros.length === 1); }))
+          vivos = vivos.filter(function (U) { return !(U.reserva && U.miembros.length === 1); });
         var comp = new Float64Array(n), estados = [];
         vivos.forEach(function (U) {
           var g = SAL ? 1 : U.miembros.length;
