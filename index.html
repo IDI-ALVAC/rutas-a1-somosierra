@@ -49,8 +49,9 @@ details.mas{grid-column:1/-1;color:var(--suave);font-size:14px}
 .cuerpo{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}
 .mapa{overflow:hidden;min-width:0}
 #mapa{height:50vh;height:50dvh;min-height:300px;background:#dfe3e6}
-.leyenda{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--suave);padding:9px 14px;border-top:1px solid var(--linea)}
+.leyenda{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-size:13px;color:var(--suave);padding:9px 14px;border-top:1px solid var(--linea)}
 .leyenda i{display:inline-block;width:24px;height:0;border-top:5px solid #4b5563;vertical-align:middle;margin-right:6px}
+button.mini{min-height:36px;padding:4px 12px;font-size:13px;font-weight:600;margin-left:auto}
 .lado{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0;align-content:start}
 h2{font-size:17px;margin:0 0 8px}
 .tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
@@ -90,6 +91,7 @@ ol#sucesos .hora{color:var(--suave);font-variant-numeric:tabular-nums;font-size:
 .rot.base{background:#111;color:#fff;font-weight:700;transform:translate(-50%,-190%)}
 .sinmapa{padding:24px;color:var(--suave)}
 [hidden]{display:none!important}
+@media (max-width:699px){.sub.enmarcha{display:none}}
 @media (max-width:520px){#marcha{grid-template-columns:repeat(2,minmax(0,1fr))}#marcha .cifra:nth-child(3){grid-column:1/-1}.mandos label{margin-left:0}#lanzar{flex:1}}
 @media (min-width:700px){#mapa{height:58vh;height:58dvh;min-height:400px}}
 /* Ordenador: mapa a la izquierda, fijo al desplazar, y panel a la derecha */
@@ -104,7 +106,7 @@ ol#sucesos .hora{color:var(--suave);font-variant-numeric:tabular-nums;font-size:
 <div class="pagina">
 <header>
   <h1>Quitanieves en la A-1 · Somosierra</h1>
-  <p class="sub">Elige cuántos salen, míralos trabajar en el mapa y manda uno a la base para ver cómo se reparten los demás su trabajo.</p>
+  <p class="sub" id="sub">Elige cuántos salen, míralos trabajar en el mapa y manda uno a la base para ver cómo se reparten los demás su trabajo.</p>
 </header>
 
 <section id="inicio" class="caja">
@@ -133,7 +135,7 @@ ol#sucesos .hora{color:var(--suave);font-variant-numeric:tabular-nums;font-size:
     <button id="reiniciar" type="button">Empezar de nuevo</button>
     <label>El tiempo corre<select id="vel"><option value="30">despacio</option><option value="120" selected>normal</option><option value="600">rápido</option></select></label>
   </div>
-  <details class="mas"><summary>Más datos</summary><p>Kilómetros que un quitanieves recorre por la zona de otro para ir a la suya o volver a la base: <b id="solape">—</b>.</p></details>
+  <details class="mas"><summary>Más datos</summary><p>Kilómetros que los quitanieves recorren por la zona de otro, casi todos al ir de la base a su zona y al volver: <b id="solape">—</b>.</p></details>
 </section>
 
 <main class="cuerpo">
@@ -144,6 +146,7 @@ ol#sucesos .hora{color:var(--suave);font-variant-numeric:tabular-nums;font-size:
       <span><i style="border-top-color:#2563eb;opacity:.45"></i>Zona de cada quitanieves</span>
       <span><i style="border-top-color:#2563eb"></i>Hecho</span>
       <span><i style="border-top:2px dashed #4b5563"></i>Trayecto sin trabajar</span>
+      <button id="verTodo" type="button" class="mini">Ver toda la carretera</button>
     </div>
   </div>
   <div class="lado">
@@ -157,7 +160,7 @@ ol#sucesos .hora{color:var(--suave);font-variant-numeric:tabular-nums;font-size:
   <summary><b>Cómo funciona y de dónde salen los datos</b></summary>
   <p><b>Es una simulación.</b> Los quitanieves no son reales: se mueven por la red a las velocidades indicadas. Sirve para ver cómo se reparte el sector y cómo se rehace el reparto cuando uno se retira. No es una orden de trabajo.</p>
   <p><b>Qué se recorre.</b> Los tramos de la tabla «Carreteras que comprende el contrato» del pliego del sector M-09: la A-1 del p.k. 50+400 al 101+000 en sus dos calzadas, los tramos de N-1A en los dos sentidos y los ramales de los enlaces. <span id="notaTramos"></span></p>
-  <p><b>Cómo se reparte.</b> Cada quitanieves recibe una zona: un trozo de carretera entre dos enlaces, con todo lo que hay dentro. Los enlaces son donde se puede cambiar de sentido. Así dos quitanieves solo coinciden cuando uno cruza la zona de otro para llegar a la suya o volver a la base. Se busca terminar cuanto antes; si con más quitanieves no se termina antes, los que sobran se quedan de reserva en la base.</p>
+  <p><b>Cómo se reparte.</b> Cada quitanieves recibe una zona: un trozo de carretera entre dos enlaces, con todo lo que hay dentro (las dos calzadas, los ramales y la N-1A). Las zonas se cortan en los enlaces porque es donde se puede cambiar de sentido, y se prefieren los enlaces completos: en uno incompleto habría que salirse de la zona para dar la vuelta. Los ramales de un enlace de corte van con la zona desde la que se recorren sin salir de ella. Así dos quitanieves solo coinciden cuando uno cruza la zona de otro para ir de la base a la suya o volver; con una sola base, eso no se puede evitar. Se busca terminar cuanto antes sin pisar zona ajena; los quitanieves que no aportan se quedan de reserva en la base.</p>
   <p><b>Si uno vuelve a la base.</b> Lo que le quedaba, y lo que les queda a los demás, se vuelve a repartir por zonas entre los que siguen, cada uno desde donde está. Cada uno acaba antes el tramo que está haciendo, y el que se retira vuelve por el camino más rápido.</p>
   <p><b>Lo que no está comprobado.</b> Las velocidades son supuestas. Todos salen de la base de Buitrago, colocada junto al p.k. 76,2 de la N-Ia; el centro de Santo Tomé no se usa como salida. No hay carga de sal. No se usan pistas de tierra, accesos de servicio ni pasos con barrera: si existen pasos de mediana para quitanieves, aquí no cuentan.</p>
   <p><b>Fuentes.</b> Mapa: <a href="https://www.ign.es">© Instituto Geográfico Nacional</a>, CC BY 4.0 scne.es (hace falta conexión). Puntos kilométricos: obra derivada de Redes de Transporte 2026, CC BY 4.0 ign.es. Trazado y sentidos de la red de cálculo: <a href="https://www.openstreetmap.org/copyright">© colaboradores de OpenStreetMap</a>, licencia <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>, la misma con la que se ofrecen los datos de red de esta página. Datos del <span id="generado"></span>.</p>
@@ -293,9 +296,85 @@ var Motor = (function () {
        Dentro de la zona se sigue el orden del recorrido de un solo vehículo calculado al exportar. */
     var pos = new Int32Array(n);
     D.semilla.forEach(function (t, k) { pos[t] = k; });
-    var cortes = D.cortes.slice().sort(function (x, y) { return x - y; }), NZ = cortes.length + 1;
+    /* Cortes entre zonas. No hace de corte el enlace que cae en mitad de un tramo de N-1A (lo partiría entre
+       dos vehículos) ni el que está a menos de 1,5 km del anterior. Y no todos los enlaces valen igual: en
+       los que no se puede dar la vuelta por los dos lados, el vehículo tiene que salirse de su zona para
+       girar. Se mide recorriendo cada trozo entre cortes con un vehículo, y el reparto cuenta cada kilómetro
+       fuera de zona como tiempo de más, así que solo corta por un enlace malo si compensa mucho. */
+    var cortes = [], NZ = 1, casilla = [], fueraAbajo = [], fueraArriba = [];
+    var PENA = op.penaSolape == null ? 60 : op.penaSolape;     // segundos de castigo por km fuera de zona
+    D.cortes.slice().sort(function (x, y) { return x - y; }).forEach(function (c) {
+      var parte = D.tareas.some(function (t) { return t.k === 'n' && Math.min(t.p[0], t.p[1]) + 0.4 < c && c < Math.max(t.p[0], t.p[1]) - 0.4; });
+      if (!parte && (!cortes.length || c - cortes[cortes.length - 1] >= 1.5)) cortes.push(c);
+    });
     function casillaDePk(pk) { var c = 0; while (c < cortes.length && pk >= cortes[c]) c++; return c; }
-    var casilla = D.tareas.map(function (t) { return casillaDePk(t.pc); });
+    /* Las piezas de un enlace de corte (ramales y trozos de tronco entre sus narices) no se reparten por p.k.:
+       cada una va a la zona desde la que se recorre sin salir de ella. El ramal de salida de la calzada que
+       sube y el de entrada a la que baja son de la zona de abajo; los otros dos, de la de arriba. Lo que no
+       se alcanza bien desde ninguna (el tronco que cruza el enlace) va a la zona más alejada de la base, cuyo
+       vehículo pasa por ahí de todos modos al ir y al volver. */
+    function repartirEnlaces() {
+      var VENT_ABAJO = 0.3, VENT_ARRIBA = 1.3, CERCA = 8, UMBRAL = 90, EMPATE = 20, t, ci;
+      NZ = cortes.length + 1;
+      casilla = D.tareas.map(function (x) { return casillaDePk(x.pc); });
+      var dudosa = new Int32Array(n).fill(-1);
+      for (t = 0; t < n; t++) {
+        if (D.tareas[t].k === 'n') continue;
+        var pc = D.tareas[t].pc, mejorD = Infinity;
+        for (ci = 0; ci < cortes.length; ci++) {
+          if (pc >= cortes[ci] - VENT_ABAJO && pc <= cortes[ci] + VENT_ARRIBA && Math.abs(pc - cortes[ci]) < mejorD) { mejorD = Math.abs(pc - cortes[ci]); dudosa[t] = ci; }
+        }
+      }
+      function insercion(t2, zona) {
+        var mejor = Infinity, q, r;
+        for (q = 0; q < zona.length; q++) {
+          var ea = E[zona[q]][t2];
+          if (ea >= mejor + 600) continue;
+          for (r = 0; r < zona.length; r++) {
+            if (r === q) continue;
+            var c2 = ea + E[t2][zona[r]] - E[zona[q]][zona[r]];
+            if (c2 < mejor) mejor = c2;
+          }
+        }
+        return mejor;
+      }
+      for (ci = 0; ci < cortes.length; ci++) {
+        var c = cortes[ci], abajo = [], arriba = [];
+        for (t = 0; t < n; t++) {
+          if (dudosa[t] >= 0) continue;
+          if (casilla[t] <= ci && D.tareas[t].pc >= c - CERCA) abajo.push(t);
+          if (casilla[t] > ci && D.tareas[t].pc <= c + CERCA) arriba.push(t);
+        }
+        var lejos = c < D.base.pk ? ci : ci + 1;
+        for (t = 0; t < n; t++) {
+          if (dudosa[t] !== ci) continue;
+          var ca = abajo.length > 1 ? insercion(t, abajo) : Infinity, cb = arriba.length > 1 ? insercion(t, arriba) : Infinity;
+          if (Math.min(ca, cb) > UMBRAL || Math.abs(ca - cb) < EMPATE) casilla[t] = lejos;
+          else casilla[t] = ca < cb ? ci : ci + 1;
+        }
+      }
+    }
+    (function () {                              // metros que cada trozo obliga a salirse por abajo y por arriba
+      var desdeBase = { origen: -1, listo: 0 }, porCasilla = [], z, t;
+      repartirEnlaces();
+      fueraAbajo = new Float64Array(NZ); fueraArriba = new Float64Array(NZ);
+      for (z = 0; z < NZ; z++) porCasilla.push([]);
+      for (t = 0; t < n; t++) porCasilla[casilla[t]].push(t);
+      for (z = 0; z < NZ; z++) {
+        var l = porCasilla[z].sort(function (x, y) { return pos[x] - pos[y]; });
+        if (!l.length) continue;
+        var r = pulir(desdeBase, mejorGiro(desdeBase, l, true));
+        for (var q = 0; q + 1 < r.length; q++) vacioEntre(r[q], r[q + 1]).forEach(function (x) {
+          var t2 = arcoTarea[x];
+          if (t2 < 0 || casilla[t2] === z) return;
+          if (casilla[t2] < z) fueraAbajo[z] += D.arcos[x].m; else fueraArriba[z] += D.arcos[x].m;
+        });
+      }
+    })();
+    function pena(d0, c) {                      // castigo de la zona que va de la casilla d0 a la c-1
+      return c > d0 ? PENA * ((d0 > 0 ? fueraAbajo[d0] : 0) + (c < NZ ? fueraArriba[c - 1] : 0)) / 1000 : 0;
+    }
+
 
     function mejorGiro(v, lista, exacto) {      // por qué tarea del ciclo conviene empezar
       if (lista.length < 2) return lista;
@@ -308,6 +387,24 @@ var Motor = (function () {
         if (f < mejorFin - EPS) { mejorFin = f; mejorOrden = o; }
       });
       return mejorOrden;
+    }
+    /* Pulido del orden dentro de una zona: se cambian de sitio bloques de una a tres tareas mientras el
+       vehículo acabe antes. Quita vueltas de más, que son también pasos de más por la zona de otro. */
+    function pulir(v, orden) {
+      if (orden.length < 3) return orden;
+      var mejor = fin(v, orden), cambio = true, vueltas = 0, L, i, j;
+      while (cambio && vueltas++ < 8) {
+        cambio = false;
+        for (L = 1; L <= 3; L++) for (i = 0; i + L <= orden.length; i++) {
+          var bloque = orden.slice(i, i + L), resto = orden.slice(0, i).concat(orden.slice(i + L));
+          for (j = 0; j <= resto.length; j++) {
+            if (j === i) continue;
+            var cand = resto.slice(0, j).concat(bloque, resto.slice(j)), f = fin(v, cand);
+            if (f < mejor - 1) { mejor = f; orden = cand; cambio = true; break; }
+          }
+        }
+      }
+      return orden;
     }
     function porZonas(vs, pendiente) {          // vs en orden de p.k.; pendiente[t] = true si hay que hacerla
       var m = vs.length, porCasilla = [], c, q;
@@ -326,7 +423,7 @@ var Motor = (function () {
           var mejor = null, donde = -1;
           for (var d0 = 0; d0 <= (q === 0 ? 0 : c); d0++) {
             var previo = q === 0 ? [0, 0] : f[q - 1][d0];
-            var fr = fin(vs[q], mejorGiro(vs[q], lista(d0, c), false)), val = [Math.max(previo[0], fr), previo[1] + fr];
+            var fr = fin(vs[q], mejorGiro(vs[q], lista(d0, c), false)) + pena(d0, c), val = [Math.max(previo[0], fr), previo[1] + fr];
             if (mejor === null || gana(val, mejor)) { mejor = val; donde = d0; }
           }
           f[q].push(mejor); corte[q].push(donde);
@@ -335,15 +432,23 @@ var Motor = (function () {
       var rutas = new Array(m), hasta = NZ;
       for (q = m - 1; q >= 0; q--) {
         var d1 = corte[q][hasta];
-        rutas[q] = mejorGiro(vs[q], lista(d1, hasta), true);
+        rutas[q] = pulir(vs[q], mejorGiro(vs[q], lista(d1, hasta), true));
         hasta = d1;
       }
       return rutas;
     }
+    var planes = {};                             // con más vehículos nunca sale un plan peor: si no mejora, sobra uno
     function planInicial(nVeh) {
+      if (planes[nVeh]) return { vs: planes[nVeh].vs.slice(), rutas: planes[nVeh].rutas.map(function (r) { return r.slice(); }) };
       var vs = [], pendiente = new Array(n).fill(true);
       for (var q = 0; q < nVeh; q++) vs.push({ origen: -1, listo: 0 });
-      return { vs: vs, rutas: porZonas(vs, pendiente) };
+      var plan = { vs: vs, rutas: porZonas(vs, pendiente) };
+      if (nVeh > 1) {
+        var menos = planInicial(nVeh - 1);
+        if (!gana(valor(vs, plan.rutas), valor(menos.vs, menos.rutas))) plan = { vs: vs, rutas: menos.rutas.concat([[]]) };
+      }
+      planes[nVeh] = plan;
+      return planInicial(nVeh);
     }
     /* Replanificación: se vuelve a repartir todo lo pendiente por zonas entre los vehículos que quedan,
        ordenados por dónde están, cada uno desde su posición y su hora libre. */
@@ -588,7 +693,7 @@ var Motor = (function () {
     return {
       n: n, planInicial: planInicial, replanificar: replanificar, fin: fin, valor: valor, tramosDeRuta: tramosDeRuta,
       Simulacion: Simulacion, tiempoTrabajo: ts, entre: E, desdeBase: DB, aBase: AB, sigBase: sigB, arcoTarea: arcoTarea,
-      casilla: casilla, casillaDePk: casillaDePk
+      casilla: function () { return casilla; }, casillaDePk: casillaDePk, cortes: function () { return cortes.slice(); }
     };
   }
   return { crear: crear };
@@ -620,7 +725,8 @@ const tareaDeArco = new Int32Array(D.arcos.length).fill(-1);
 D.tareas.forEach((t, k) => t.a.forEach(a => { enTarea[a] = true; tareaDeArco[a] = k; }));
 const grosor = a => (tareaDeArco[a] >= 0 && D.tareas[tareaDeArco[a]].k === 't' ? 5 : 3);
 if (typeof L === 'undefined') { $('mapa').innerHTML = '<p class="sinmapa">No se ha podido cargar el mapa. Comprueba la conexión y vuelve a abrir la página.</p>'; throw new Error('sin Leaflet'); }
-const mapa = L.map('mapa', { preferCanvas: true, zoomSnap: 0.25, zoomDelta: 0.5 });
+const ANCHO = window.matchMedia ? window.matchMedia('(min-width:1150px)') : { matches: true };
+const mapa = L.map('mapa', { preferCanvas: true, zoomSnap: 0.25, zoomDelta: 0.5, scrollWheelZoom: ANCHO.matches });
 L.tileLayer('https://www.ign.es/wmts/ign-base?layer=IGNBaseTodo&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/jpeg&TileMatrix={z}&TileCol={x}&TileRow={y}',
   { maxZoom: 19, attribution: '© <a href="https://www.ign.es">Instituto Geográfico Nacional</a>' }).addTo(mapa);
 L.control.scale({ imperial: false }).addTo(mapa);
@@ -664,7 +770,12 @@ mapa.on('zoomend', () => {
 });
 // Al girar el móvil o cambiar el tamaño de la ventana, el mapa se recoloca.
 let ancho = window.innerWidth;
-window.addEventListener('resize', () => { mapa.invalidateSize(); if (Math.abs(window.innerWidth - ancho) > 80) { ancho = window.innerWidth; if (!S) encuadre(); } });
+window.addEventListener('resize', () => {
+  mapa.invalidateSize();
+  if (mapa.scrollWheelZoom) { if (ANCHO.matches) mapa.scrollWheelZoom.enable(); else mapa.scrollWheelZoom.disable(); }
+  if (Math.abs(window.innerWidth - ancho) > 80) { ancho = window.innerWidth; encuadre(); }
+});
+$('verTodo').addEventListener('click', encuadre);
 
 // ---------------------------------------------------------------- estado de la simulación
 let S = null, corriendo = false, anterior = 0, reloj_id = null, asignado = [], pintado = [], marcas = [], vacios = [], versionPintada = -1, ultimoTexto = 0, ultimoTramos = 0, total = D.tareas.reduce((s, t) => s + t.m, 0);
@@ -687,8 +798,8 @@ function lanzar() {
   $('tarjetas').innerHTML = S.vehiculos.map(v => '<div class="q caja" id="q' + v.id + '" style="--c:' + COLORES[v.id] + '"><div class="qcab"><span class="qnum">' + (v.id + 1) + '</span><div class="qtxt"><span class="estado" id="e' + v.id + '"></span><span class="dato" id="p' + v.id + '"></span></div><div class="qfalta"><span>le falta</span><b id="f' + v.id + '"></b></div></div><div class="avance"><i id="a' + v.id + '"></i></div><div class="dato" id="k' + v.id + '"></div><button type="button" data-v="' + v.id + '">Vuelta a la base</button></div>').join('');
   $('sucesos').innerHTML = '';
   const salen = S.vehiculos.filter(v => v.estado === 'en ruta').length;
-  anotar(0, (salen === n ? 'Salen ' + n + ' quitanieves de la base. ' : 'Salen ' + salen + ' de los ' + n + ' quitanieves. Con más no se terminaría antes, así que ' + (n - salen) + ' se quedan de reserva en la base. ') + 'Tardarán ' + duracion(S.finPrevistoInicial) + ' en hacerlo todo y volver.');
-  $('inicio').hidden = true; $('marcha').hidden = false;
+  anotar(0, (salen === n ? 'Salen ' + n + ' quitanieves de la base. ' : 'Salen ' + salen + ' de los ' + n + ' quitanieves. Con más tendrían que meterse unos en la zona de otros para ganar muy poco, así que ' + (n - salen) + ' ' + (n - salen === 1 ? 'se queda' : 'se quedan') + ' de reserva en la base. ') + 'Tardarán ' + duracion(S.finPrevistoInicial) + ' en hacerlo todo y volver.');
+  $('inicio').hidden = true; $('marcha').hidden = false; $('sub').classList.add('enmarcha');
   $('pausa').disabled = false; $('pausa').textContent = 'Pausa';
   mapa.invalidateSize();
   versionPintada = -1; arrancar();
@@ -702,7 +813,7 @@ function reiniciar() {
   linea.forEach((l, i) => { if (l) l.setStyle({ color: GRIS, opacity: .9, weight: grosor(i) }); });
   $('tarjetas').innerHTML = '<p class="vacio">Aquí verás dónde está cada uno y cuánto le falta.</p>';
   $('sucesos').innerHTML = '<li class="vacio">Todavía nada. Pulsa «Lanzar».</li>';
-  $('inicio').hidden = false; $('marcha').hidden = true;
+  $('inicio').hidden = false; $('marcha').hidden = true; $('sub').classList.remove('enmarcha');
   $('reloj').textContent = '0:00'; $('hecho').textContent = '0 %'; $('hechoKm').textContent = ''; $('fin').textContent = '—'; $('fin0').textContent = ''; $('solape').textContent = '—'; $('avance').style.width = '0';
   filasContrato.forEach(x => { $('tb' + x.i).style.width = '0'; $('tp' + x.i).textContent = '0 %'; });
   $('tbe').style.width = '0'; $('tpe').textContent = '0 %';
