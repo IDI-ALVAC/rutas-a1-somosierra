@@ -29,9 +29,11 @@ button:disabled{opacity:.45;cursor:default}
 #mapa{height:64vh;min-height:430px;background:#dfe3e6;border-radius:10px 10px 0 0}
 .veh{width:24px;height:24px;border-radius:50%;background:var(--c);color:#fff;font:700 12px/20px system-ui,sans-serif;text-align:center;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.55)}
 .veh.fuera{background:#6b7280;border-color:var(--c)}
-.rot{font:600 11px/15px system-ui,sans-serif;color:#111;background:rgba(255,255,255,.88);border:1px solid rgba(0,0,0,.25);border-radius:3px;padding:0 4px;white-space:nowrap;display:inline-block;transform:translate(-50%,-50%)}
-.rot.pk{font-weight:400;background:rgba(255,255,255,.7);border-color:transparent}
-.rot.base{background:#111;color:#fff;font-weight:700}
+.rot{font:600 11px/15px system-ui,sans-serif;color:#111;background:rgba(255,255,255,.88);border:1px solid rgba(0,0,0,.25);border-radius:3px;padding:0 4px;white-space:nowrap;display:inline-block;transform:translate(-135%,-50%)}
+.rot.pk{font-weight:400;background:rgba(255,255,255,.75);border-color:transparent;transform:translate(30%,-50%)}
+.lejos .rot.pk{display:none}
+.lejos .rot{font-size:10px;line-height:13px;padding:0 3px}
+.rot.base{background:#111;color:#fff;font-weight:700;transform:translate(-50%,-190%)}
 .sinmapa{padding:24px;color:var(--suave)}
 .cuerpo{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;margin:14px 0}
 @media (max-width:900px){.cuerpo{grid-template-columns:1fr}}
@@ -462,7 +464,10 @@ const linea = D.arcos.map((a, i) => enTarea[i] ? L.polyline(trazo(i), { renderer
 D.marcas_pk.forEach(m => rotulo(m[2], m[1], 'pk', 'p.k. ' + m[0]));
 D.salidas.forEach(s => rotulo(s[2], s[1], '', s[0]));
 rotulo(D.base.lat, D.base.lon, 'base', 'Base');
+const deLejos = () => $('mapa').classList.toggle('lejos', mapa.getZoom() < 11.5);
+deLejos();
 mapa.on('zoomend', () => {
+  deLejos();
   desplaza = calcDesplaza();
   linea.forEach((l, i) => { if (l) l.setLatLngs(trazo(i)); });
   if (S) pintar(true);
