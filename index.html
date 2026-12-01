@@ -554,7 +554,7 @@ function pintar(forzar) {
     else if (v.estado === 'en base') estado = v.reserva ? 'En la base, de reserva' : 'En la base, ruta terminada';
     else if (v.averiado) estado = 'Retirado: vuelve a la base';
     else if (p.tipo === 's') estado = 'Trabajando';
-    else estado = p.vuelta ? 'Ha terminado: vuelve a la base' : 'En vacío hacia su siguiente tramo';
+    else estado = S.restanteTrabajo(v) > 0 ? (p.vuelta ? 'Pasa por la base y sale a su siguiente tramo' : 'En vacío hacia su siguiente tramo') : 'Ha terminado: vuelve a la base';
     $('e' + v.id).textContent = estado;
     $('p' + v.id).textContent = dondeEsta(v);
     $('f' + v.id).textContent = v.estado === 'en ruta' ? reloj(S.restante(v)) : '';
